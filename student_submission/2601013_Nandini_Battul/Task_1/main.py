@@ -1,30 +1,38 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 app = FastAPI()
 
-@app.get("/Welcome")
-def greet():
-    return {
-        "message" : "Welcome to My First API"
+app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_headers=["*"],allow_methods=["*"])
+
+class CalculatorInput(BaseModel):
+    num1:int
+    num2:int
+
+@app.post("/add")
+def add(data:CalculatorInput):
+    return{
+        "result":data.num1+data.num2
     }
 
-#Addition    
-@app.get("/add")
-def add(a:int,b:int):
-    sum = a+b
-    return f"sum:{sum}"
-#Substraction
-@app.get("/sub")
-def sub(a:int,b:int):
-    diff = a-b
-    return f"Substract:{diff}"
-#Multiplication
-@app.get("/mul")
-def mul(a:int,b:int):
-    mul = a*b
-    return f"Multiplication:{mul}"
-#Division
-@app.get("/div")
-def div(a:int,b:int):
-    div = a/b
-    return f"Division:{div}"
+@app.post("/sub")
+def sub(data:CalculatorInput):
+    return{
+        "result":data.num1-data.num2
+    }
+
+@app.post("/mul")
+def mul(data:CalculatorInput):
+    return{
+        "result":data.num1*data.num2
+    }
+
+@app.post("/div")
+def div(data:CalculatorInput):
+    try: 
+        return{
+            "result":data.num1//data.num2
+        }
+    except ZeroDivisionError as e:
+        print("Cannot Divide by zero",e)
